@@ -16,7 +16,7 @@ export interface AnalysisState {
  */
 export function useAnalysis(engine: DetectionEngine, text: string, options: AnalyzeOptions): AnalysisState {
   const optionsKey = JSON.stringify(options)
-  const key = text ? `${engine.id}\u0000${optionsKey}\u0000${text}` : ''
+  const key = text ? `${engine.key}\u0000${optionsKey}\u0000${text}` : ''
   const [settled, setSettled] = useState<{ key: string; result: AnalysisResult | null; error: string | null }>({
     key: '',
     result: null,

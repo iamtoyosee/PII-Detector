@@ -115,6 +115,7 @@ Beyond the detectors above, roughly in order:
 - [ ] **Findings report.** Export findings as JSON or CSV for audits. *`lib/` plus a button in the findings panel.*
 - [ ] **Python engine.** Name detection with spaCy or Microsoft Presidio behind the API contract. *New `api/` folder.*
 - [ ] **More file types.** PDF and DOCX text extraction in the browser.
+- [ ] **Web Worker.** Move local detection off the main thread so multi-megabyte files never block typing. *Wrap `LocalEngine`.*
 - [ ] **Batch mode.** Scan a folder of files and show a summary per file.
 - [ ] **Browser extension.** Warn before PII gets pasted into a chat box.
 
@@ -124,3 +125,4 @@ Beyond the detectors above, roughly in order:
 - The email pattern covers the common format, not all of RFC 5322.
 - Pattern-based detection can't find names reliably. That needs a model.
 - Files over 2 MB are rejected to keep the editor responsive.
+- Detectors run on the main thread, so every pattern must run in linear time. A performance test in `engine.test.ts` enforces this on 200,000-character inputs.

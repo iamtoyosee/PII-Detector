@@ -63,3 +63,22 @@ describe('LocalEngine', () => {
     expect(onlyEmail.findings.map((f) => f.type)).toEqual(['EMAIL'])
   })
 })
+
+describe('performance', () => {
+  // Large pastes run on the main thread on every edit, so detectors must stay
+  // linear. A quadratic pattern took over 40 seconds on these inputs.
+  const inputs = {
+    'one long word': 'a'.repeat(200_000),
+    'one long number': '1'.repeat(200_000),
+    'dotted run': 'a.'.repeat(100_000),
+    'domain-like run': 'a@b' + '.c'.repeat(100_000) + '1',
+  }
+
+  for (const [name, text] of Object.entries(inputs)) {
+    it(`scans a 200k-character ${name} quickly`, async () => {
+      const t0 = performance.now()
+      await new LocalEngine().analyze(text)
+      expect(performance.now() - t0).toBeLessThan(500)
+    })
+  }
+})

@@ -5,6 +5,7 @@ import type { AnalysisResult, AnalyzeOptions, DetectionEngine, EngineHealth, Raw
 /** Runs every live detector in the browser. Nothing leaves the page. */
 export class LocalEngine implements DetectionEngine {
   readonly id = 'local' as const
+  readonly key = 'local'
 
   async analyze(text: string, options: AnalyzeOptions = {}): Promise<AnalysisResult> {
     const t0 = performance.now()

@@ -86,6 +86,8 @@ export interface EngineHealth {
 
 export interface DetectionEngine {
   readonly id: 'local' | 'remote'
+  /** Changes whenever results from this engine stop being comparable, e.g. a new API address. */
+  readonly key: string
   analyze(text: string, options?: AnalyzeOptions): Promise<AnalysisResult>
   health(): Promise<EngineHealth>
 }

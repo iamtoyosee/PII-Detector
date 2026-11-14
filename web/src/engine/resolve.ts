@@ -21,5 +21,13 @@ export function resolveOverlaps(matches: RawMatch[]): Finding[] {
 
   return kept
     .sort((a, b) => a.start - b.start)
-    .map((m, i) => ({ ...m, id: `${m.type}-${m.start}-${i}` }))
+    .map((m, i) => ({
+      type: m.type,
+      start: m.start,
+      end: m.end,
+      text: m.text,
+      confidence: m.confidence,
+      detector: typeof m.detector === 'string' ? m.detector : 'unknown',
+      id: `${m.type}-${m.start}-${i}`,
+    }))
 }

@@ -11,5 +11,7 @@ export interface EngineConfig {
 }
 
 export function createEngine(config: EngineConfig): DetectionEngine {
-  return config.mode === 'remote' && config.apiUrl ? new RemoteEngine(config.apiUrl) : new LocalEngine()
+  // Remote mode with no address still returns a RemoteEngine, so the UI reports
+  // the missing address instead of quietly running locally.
+  return config.mode === 'remote' ? new RemoteEngine(config.apiUrl) : new LocalEngine()
 }

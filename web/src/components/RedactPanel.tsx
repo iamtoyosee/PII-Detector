@@ -7,9 +7,15 @@ interface RedactPanelProps {
   findings: Finding[]
   style: RedactionStyle
   onStyleChange: (style: RedactionStyle) => void
+  /**
+   * False while a scan is running or after it failed. The findings may not
+   * cover the current text then, so exporting could leak PII.
+   */
+  ready: boolean
+  error: string | null
 }
 
-export function RedactPanel({ text, findings, style, onStyleChange }: RedactPanelProps) {
+export function RedactPanel({ text, findings, style, onStyleChange, ready, error }: RedactPanelProps) {
   const output = useMemo(() => redact(text, findings, style), [text, findings, style])
   const [copied, setCopied] = useState(false)
 
@@ -36,10 +42,18 @@ export function RedactPanel({ text, findings, style, onStyleChange }: RedactPane
     <div className="flex flex-col gap-7">
       <section>
         <h2 className="text-[28px] leading-[1.15] font-bold tracking-[-0.02em]">
-          {findings.length === 0 ? 'Nothing to redact' : `${findings.length} ${findings.length === 1 ? 'item' : 'items'} redacted`}
+          {error
+            ? 'Scan failed'
+            : !ready
+              ? 'Scanning…'
+              : findings.length === 0
+                ? 'Nothing to redact'
+                : `${findings.length} ${findings.length === 1 ? 'item' : 'items'} redacted`}
         </h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
-          Choose how redacted text should read when you copy or download it.
+        <p className={`mt-2 text-[15px] leading-relaxed ${error ? 'text-danger' : 'text-ink-2'}`}>
+          {error
+            ? `${error} Copy and download stay off until a scan succeeds, so nothing leaves unredacted.`
+            : 'Choose how redacted text should read when you copy or download it.'}
         </p>
       </section>
 
@@ -77,7 +91,7 @@ export function RedactPanel({ text, findings, style, onStyleChange }: RedactPane
           <button
             type="button"
             onClick={copy}
-            disabled={!output}
+            disabled={!output || !ready}
             className="rounded-md bg-action px-4 py-2 text-[15px] font-semibold text-white hover:bg-action-deep disabled:opacity-40"
           >
             {copied ? 'Copied' : 'Copy redacted text'}
@@ -85,7 +99,7 @@ export function RedactPanel({ text, findings, style, onStyleChange }: RedactPane
           <button
             type="button"
             onClick={download}
-            disabled={!output}
+            disabled={!output || !ready}
             className="rounded-md border border-rule bg-paper px-4 py-2 text-[15px] font-semibold hover:border-ink-3 disabled:opacity-40"
           >
             Download .txt

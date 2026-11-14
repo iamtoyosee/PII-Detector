@@ -1,13 +1,27 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { createEngine } from '../engine'
+import { createEngine, DETECTOR_BY_TYPE, type EntityType } from '../engine'
+import { REDACTION_STYLES } from './redact'
 import { DEFAULTS, SettingsContext, STORAGE_KEY, type Settings } from './settingsContext'
 
 function load(): Settings {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return DEFAULTS
-    const saved = JSON.parse(raw) as Partial<Settings>
-    return { ...DEFAULTS, ...saved, engine: { ...DEFAULTS.engine, ...saved.engine } }
+    const saved = JSON.parse(raw) as Partial<Settings> | null
+    // Saved data may be from an older version or edited by hand. Keep only valid fields.
+    const engine = saved?.engine
+    return {
+      engine: {
+        mode: engine?.mode === 'remote' ? 'remote' : 'local',
+        apiUrl: typeof engine?.apiUrl === 'string' ? engine.apiUrl : DEFAULTS.engine.apiUrl,
+      },
+      redactionStyle: REDACTION_STYLES.some((s) => s.id === saved?.redactionStyle)
+        ? saved!.redactionStyle!
+        : DEFAULTS.redactionStyle,
+      disabledTypes: Array.isArray(saved?.disabledTypes)
+        ? saved.disabledTypes.filter((t): t is EntityType => typeof t === 'string' && t in DETECTOR_BY_TYPE)
+        : DEFAULTS.disabledTypes,
+    }
   } catch {
     return DEFAULTS
   }

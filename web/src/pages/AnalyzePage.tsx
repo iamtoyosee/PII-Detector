@@ -176,6 +176,8 @@ export function AnalyzePage() {
             findings={findings}
             style={settings.redactionStyle}
             onStyleChange={(redactionStyle) => update({ redactionStyle })}
+            ready={analysis.status === 'done' || analysis.status === 'idle'}
+            error={analysis.status === 'error' ? analysis.error : null}
           />
         )}
       </aside>

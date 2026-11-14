@@ -37,7 +37,7 @@ export function Sheet({ ref, text, onChange, findings, selectedId, mode, onFile 
 
   useImperativeHandle(ref, () => ({
     reveal(finding) {
-      const mark = backdropRef.current?.querySelector<HTMLElement>(`[data-finding-id="${finding.id}"]`)
+      const mark = backdropRef.current?.querySelector<HTMLElement>(`[data-finding-id="${CSS.escape(finding.id)}"]`)
       mark?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
       const input = inputRef.current
       if (input && mode === 'highlight') {
